@@ -17,4 +17,13 @@ public class Book {
     public void setAuthor(String author) { this.author = author; }
     public int getStock() { return stock; }
     public void setStock(int stock) { this.stock = stock; }
+ // master 分支写的版本：支持指定数量借阅
+    public boolean borrowBook(int num){
+        if(stock >= num && num > 0){
+            stock -= num;
+            return true;
+        }
+        return false;
+    }
+
 }
