@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>分类管理 - 图书借阅管理系统</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="brand">📚 图书借阅管理系统</div>
+        <div class="nav-links">
+            <a th:href="@{/admin/books}">图书管理</a>
+            <a th:href="@{/admin/categories}">分类管理</a>
+            <a th:href="@{/admin/users}">用户管理</a>
+            <a th:href="@{/admin/fines}">罚款处理</a>
+            <span class="user-tag" th:text="${loginName}"></span>
+            <a th:href="@{/logout}">退出</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="card">
+            <h3>新增分类</h3>
+            <p class="empty-tip" th:if="${categoryError}" th:text="${categoryError}" style="color:#c0392b"></p>
+            <form th:action="@{/admin/categories/add}" method="post" class="form-row">
+                <div class="form-field"><label>分类名称</label><input type="text" name="categoryName" required></div>
+                <div class="form-field"><label>排序号</label><input type="number" name="sortOrder" min="0" value="0"></div>
+                <div class="form-field"><label>分类描述</label><input type="text" name="description"></div>
+                <button type="submit" class="btn btn-primary">保存分类</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>分类列表</h3>
+            <table>
+                <tr>
+                    <th>ID</th>
+                    <th>分类名称</th>
+                    <th>排序号</th>
+                    <th>描述</th>
+                    <th>图书数量</th>
+                    <th>操作</th>
+                </tr>
+                <tr th:each="c : ${categoryList}">
+                    <td th:text="${c.id}"></td>
+                    <td th:text="${c.categoryName}"></td>
+                    <td th:text="${c.sortOrder}"></td>
+                    <td th:text="${c.description}"></td>
+                    <td th:text="${bookCountMap[c.id] != null ? bookCountMap[c.id] : 0}"></td>
+                    <td>
+                        <form th:action="@{/admin/categories/delete}" method="post" style="display:inline;"
+                              onsubmit="return confirm('确认删除该分类？分类下有图书时无法删除。')">
+                            <input type="hidden" name="id" th:value="${c.id}">
+                            <button type="submit" class="btn btn-danger">删除</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(categoryList)}">
+                    <td colspan="6" class="empty-tip">暂无分类</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

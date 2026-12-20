@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>登录 - 图书借阅管理系统</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="auth-wrap">
+        <div class="card">
+            <h2 class="auth-title">📚 图书借阅管理系统</h2>
+            <div class="error-msg" th:if="${error}" th:text="${error}"></div>
+            <form method="post" th:action="@{/login}">
+                <div class="auth-field">
+                    <label>账号</label>
+                    <input type="text" name="username" required autofocus>
+                </div>
+                <div class="auth-field">
+                    <label>密码</label>
+                    <input type="password" name="password" required>
+                </div>
+                <div class="auth-actions">
+                    <button type="submit" class="btn btn-primary">登录</button>
+                    <a th:href="@{/register}">注册新账号</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

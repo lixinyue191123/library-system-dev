@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>我的借阅 - 图书借阅管理系统</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="brand">📚 图书借阅管理系统</div>
+        <div class="nav-links">
+            <a th:href="@{/book/list}">图书浏览</a>
+            <a th:href="@{/reader/records}">我的借阅</a>
+            <span class="user-tag" th:text="${loginName}"></span>
+            <a th:href="@{/logout}">退出</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="card">
+            <h3>我的借阅记录（当前在借 <span th:text="${activeCount}"></span> 本）</h3>
+            <table>
+                <tr>
+                    <th>记录ID</th>
+                    <th>书名</th>
+                    <th>借阅时间</th>
+                    <th>应还时间</th>
+                    <th>归还时间</th>
+                    <th>状态</th>
+                    <th>逾期天数</th>
+                    <th>罚款金额</th>
+                    <th>操作</th>
+                </tr>
+                <tr th:each="r : ${recordList}">
+                    <td th:text="${r.id}"></td>
+                    <td th:text="${r.book != null ? r.book.bookName : ''}"></td>
+                    <td th:text="${r.borrowTime}"></td>
+                    <td th:text="${r.dueTime}"></td>
+                    <td th:text="${r.returnTime}"></td>
+                    <td>
+                        <span class="badge" th:classappend="${r.status == '已归还'} ? 'badge-ok' : 'badge-out'"
+                              th:text="${r.status}"></span>
+                    </td>
+                    <td th:text="${r.overdueDays}"></td>
+                    <td th:text="${r.fineAmount}"></td>
+                    <td>
+                        <form th:if="${r.status == '借出'}" th:action="@{/borrow/return}" method="post" style="display:inline;">
+                            <input type="hidden" name="recordId" th:value="${r.id}">
+                            <button type="submit" class="btn btn-danger">归还</button>
+                        </form>
+                        <span th:if="${r.status == '已归还'}" class="empty-tip">已归还</span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(recordList)}">
+                    <td colspan="9" class="empty-tip">暂无借阅记录</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>图书浏览 - 图书借阅管理系统</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="brand">📚 图书借阅管理系统</div>
+        <div class="nav-links">
+            <a th:href="@{/book/list}">图书浏览</a>
+            <th:block th:if="${role == 'reader'}">
+                <a th:href="@{/reader/records}">我的借阅</a>
+            </th:block>
+            <th:block th:if="${role == 'admin'}">
+                <a th:href="@{/admin/books}">图书管理</a>
+                <a th:href="@{/admin/users}">用户管理</a>
+                <a th:href="@{/admin/fines}">罚款处理</a>
+            </th:block>
+            <th:block th:if="${loginName != null}">
+                <span class="user-tag" th:text="${loginName}"></span>
+                <a th:href="@{/logout}">退出</a>
+            </th:block>
+            <th:block th:if="${loginName == null}">
+                <a th:href="@{/login}">登录</a>
+                <a th:href="@{/register}">注册</a>
+            </th:block>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="card">
+            <h3>图书查询</h3>
+            <form method="get" th:action="@{/book/list}" class="form-row">
+                <div class="form-field">
+                    <input type="text" name="keyword" th:value="${keyword}" placeholder="按书名 / 作者搜索">
+                </div>
+                <div class="form-field">
+                    <select name="categoryId">
+                        <option value="">全部分类</option>
+                        <option th:each="c : ${categoryList}" th:value="${c.id}" th:text="${c.categoryName}"
+                                th:selected="${categoryId != null && categoryId == c.id}"></option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">搜索</button>
+                <a th:href="@{/book/list}" class="btn btn-light">重置</a>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>图书列表</h3>
+            <table>
+                <tr>
+                    <th>ID</th>
+                    <th>书名</th>
+                    <th>作者</th>
+                    <th>分类</th>
+                    <th>出版社</th>
+                    <th>价格</th>
+                    <th>可借/库存</th>
+                    <th>位置</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+                <tr th:each="b : ${bookList}">
+                    <td th:text="${b.id}"></td>
+                    <td th:text="${b.bookName}"></td>
+                    <td th:text="${b.author}"></td>
+                    <td th:text="${b.category != null ? b.category.categoryName : '未分类'}"></td>
+                    <td th:text="${b.publisher}"></td>
+                    <td th:text="${b.price}"></td>
+                    <td th:text="${b.availableCount} + '/' + ${b.totalCount}"></td>
+                    <td th:text="${b.location}"></td>
+                    <td>
+                        <span class="badge" th:classappend="${b.status == 1} ? 'badge-ok' : 'badge-out'"
+                              th:text="${b.status == 1} ? '在库' : '借出'"></span>
+                    </td>
+                    <td>
+                        <th:block th:if="${role == 'reader'}">
+                            <a th:href="@{/borrow/borrow(bookId=${b.id})}" class="btn btn-light">借阅</a>
+                        </th:block>
+                        <th:block th:if="${loginName == null}">
+                            <a th:href="@{/login}" class="btn btn-light">登录后借阅</a>
+                        </th:block>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(bookList)}">
+                    <td colspan="10" class="empty-tip">暂无图书</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

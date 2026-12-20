@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>罚款处理 - 图书借阅管理系统</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="brand">📚 图书借阅管理系统</div>
+        <div class="nav-links">
+            <a th:href="@{/admin/books}">图书管理</a>
+            <a th:href="@{/admin/categories}">分类管理</a>
+            <a th:href="@{/admin/users}">用户管理</a>
+            <a th:href="@{/admin/fines}">罚款处理</a>
+            <span class="user-tag" th:text="${loginName}"></span>
+            <a th:href="@{/logout}">退出</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="card">
+            <h3>逾期罚款记录</h3>
+            <table>
+                <tr>
+                    <th>罚款ID</th>
+                    <th>借阅记录</th>
+                    <th>读者ID</th>
+                    <th>原因</th>
+                    <th>金额</th>
+                    <th>状态</th>
+                    <th>缴纳时间</th>
+                    <th>备注</th>
+                    <th>操作</th>
+                </tr>
+                <tr th:each="f : ${fineList}">
+                    <td th:text="${f.id}"></td>
+                    <td th:text="${f.borrowRecord != null ? f.borrowRecord.id : ''}"></td>
+                    <td th:text="${f.userId}"></td>
+                    <td th:text="${f.reason}"></td>
+                    <td th:text="${f.amount}"></td>
+                    <td>
+                        <span class="badge" th:classappend="${f.status == '已缴纳'} ? 'badge-ok' : 'badge-warn'"
+                              th:text="${f.status}"></span>
+                    </td>
+                    <td th:text="${f.payTime}"></td>
+                    <td th:text="${f.remark}"></td>
+                    <td>
+                        <form th:if="${f.status != '已缴纳'}" th:action="@{/admin/fines/pay}" method="post" style="display:inline;">
+                            <input type="hidden" name="fineId" th:value="${f.id}">
+                            <button type="submit" class="btn btn-primary">标记已缴</button>
+                        </form>
+                        <span th:if="${f.status == '已缴纳'}" class="empty-tip">已处理</span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(fineList)}">
+                    <td colspan="9" class="empty-tip">暂无罚款记录</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
