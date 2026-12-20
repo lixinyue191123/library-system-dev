@@ -41,6 +41,12 @@
 			<artifactId>mysql-connector-j</artifactId>
 			<scope>runtime</scope>
 		</dependency>
+		<!-- postgresql驱动（云端 Render Postgres 使用） -->
+		<dependency>
+			<groupId>org.postgresql</groupId>
+			<artifactId>postgresql</artifactId>
+			<scope>runtime</scope>
+		</dependency>
 		<!-- 密码加密 BCrypt -->
 		<dependency>
 			<groupId>org.springframework.security</groupId>
